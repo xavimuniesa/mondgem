@@ -1,6 +1,6 @@
 // Service worker: permet instal·lar l'app i obrir-la sense connexió.
 // Quan canviïs index.html, puja el número de CACHE_VERSION perquè els mòbils agafin la versió nova.
-const CACHE_VERSION = 'rellotge-v40';
+const CACHE_VERSION = 'rellotge-v41';
 const APP_SHELL = [
   './',
   './index.html',
@@ -38,8 +38,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
+          // Només es guarda una resposta bona (mai una pàgina d'error del servidor)
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
+          }
           return response;
         })
         .catch(() => caches.match('./index.html'))

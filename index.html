@@ -162,7 +162,6 @@
         }
 
         .clock-section,
-        .info-section,
         .calendar-section {
             min-width: 0;
         }
@@ -403,59 +402,7 @@
             filter: drop-shadow(2px 5px 5px rgba(0, 0, 0, 0.35));
         }
 
-        .info-section {
-            grid-area: info;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: clamp(6px, 1.2vh, 12px);
-        }
-
-        .widgets-container {
-            width: 100%;
-            display: flex;
-            overflow-x: auto;
-            overflow-y: hidden;
-            scroll-snap-type: x proximity;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-            gap: clamp(6px, 1.2vh, 10px);
-            padding-right: 24px;
-            flex-shrink: 0;
-        }
-
-        .widgets-container::-webkit-scrollbar {
-            display: none;
-        }
-
         /* Difuminat a les vores per indicar que hi ha més indicadors a banda i banda */
-        .widgets-container.fade-right {
-            -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
-            mask-image: linear-gradient(to right, #000 82%, transparent);
-        }
-
-        .widgets-container.fade-left {
-            -webkit-mask-image: linear-gradient(to left, #000 82%, transparent);
-            mask-image: linear-gradient(to left, #000 82%, transparent);
-        }
-
-        .widgets-container.fade-left.fade-right {
-            -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
-            mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-            .widgets-container {
-                cursor: grab;
-            }
-
-            .widgets-container.dragging {
-                cursor: grabbing;
-                scroll-snap-type: none;
-                user-select: none;
-            }
-        }
 
         /* Cada indicador és una "pastilla" amb la icona al costat del valor: ocupa just el que necessita */
         .widget {
@@ -475,37 +422,7 @@
             transition: var(--transition-theme);
         }
 
-        .widget-icon {
-            width: 16px;
-            height: 16px;
-            fill: none;
-            stroke: var(--widget-text);
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            flex-shrink: 0;
-        }
-
-        .widget-value,
-        .location-value {
-            font-size: clamp(0.85rem, 3.9vw, 1rem);
-            font-weight: 700;
-            color: var(--text-color);
-            line-height: 1.1;
-            white-space: nowrap;
-        }
-
         /* La població s'adapta a la llargada del nom (fins a un màxim) */
-        .widget--location {
-            max-width: 230px;
-        }
-
-        .location-value {
-            min-width: 0;
-            font-weight: 600;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
 
         .calendar-section {
             grid-area: calendar;
@@ -534,12 +451,6 @@
         .calendar-header-row,
         .calendar-grid {
             transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
-        }
-
-
-
-        .info-section[hidden] {
-            display: none !important;
         }
 
         /* ---------- Pàgines de la finestra d'informació ---------- */
@@ -610,10 +521,6 @@
             gap: 4cqh 4cqw;
         }
 
-        .metrics-grid--two {
-            grid-template-rows: minmax(0, 1fr);
-        }
-
         .metric {
             min-width: 0;
             display: flex;
@@ -634,12 +541,6 @@
             font-size: min(13.5cqw, 21cqh);
             line-height: 1;
             color: var(--text-color);
-        }
-
-        .metrics-grid--two .metric-main {
-            flex-direction: column;
-            gap: 0.25em;
-            font-size: min(12.5cqw, 26cqh);
         }
 
         .metric-value {
@@ -759,12 +660,6 @@
         }
 
         /* Els avisos llargs (l'hora dita) poden ocupar dues línies */
-        .toast {
-            max-width: min(92vw, 460px);
-            white-space: normal;
-            text-align: center;
-        }
-
         /* Botó de pantalla sempre encesa */
         .awake-btn.on .icon-awake-on,
         .awake-btn:not(.on) .icon-awake-off {
@@ -779,7 +674,6 @@
             box-shadow: inset 0 0 0 1.5px var(--mondaine-red);
         }
 
-
         .alt-big {
             /* Hiragino Kaku Gothic Std W8 (Mac); a l'iPhone, la Hiragino Sans més gruixuda que hi hagi */
             font-family: 'Hiragino Kaku Gothic Std', 'Hiragino Kaku Gothic StdN', 'HiraKakuStd-W8', 'HiraKakuStdN-W8',
@@ -792,22 +686,6 @@
             font-variant-numeric: tabular-nums;
             color: var(--text-color);
             white-space: nowrap;
-        }
-
-        .alt-caption {
-            margin-top: 0.6em;
-            max-width: 90%;
-            font-size: min(5cqw, 8cqh);
-            font-family: 'Hiragino Kaku Gothic Std', 'Hiragino Kaku Gothic StdN', 'HiraKakuStd-W8', 'HiraKakuStdN-W8',
-                'Hiragino Sans', 'HiraginoSans-W8', 'HiraginoSans-W7', 'Hiragino Kaku Gothic ProN', 'HiraKakuProN-W6',
-                -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            color: var(--widget-text);
-            text-transform: capitalize;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         .alt-temp-row {
@@ -974,28 +852,6 @@
         /* Fora del calendari, el títol és el nom de la finestra tal com s'escriu («El temps») */
         .calendar-header.window-title {
             text-transform: none;
-        }
-
-        .cal-nav-btn {
-            background: none;
-            border: none;
-            color: var(--widget-text);
-            font-size: clamp(1rem, 3vw, 1.3rem);
-            line-height: 1;
-            padding: 4px 8px;
-            cursor: pointer;
-            border-radius: 8px;
-            flex-shrink: 0;
-        }
-
-        .cal-nav-btn:active {
-            background-color: var(--nav-active-bg);
-        }
-
-        .cal-nav-btn {
-            -webkit-touch-callout: none;
-            user-select: none;
-            -webkit-user-select: none;
         }
 
         .calendar-grid {
@@ -1964,8 +1820,6 @@
             height: 48%;
         }
 
-
-
         .ctrl-btn {
             position: relative;
             width: 34px;
@@ -2006,64 +1860,13 @@
             display: block;
         }
 
-        .voice-toggle-btn.holding {
-            box-shadow: 0 0 0 3px var(--mondaine-red);
-        }
-
         .voice-toggle-btn.off svg {
             stroke: var(--widget-text);
         }
 
         /* Puntet vermell: tema forçat manualment */
-        .ctrl-btn .auto-dot {
-            position: absolute;
-            top: -2px;
-            right: -2px;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: var(--mondaine-red);
-            border: 1.5px solid var(--card-bg);
-            display: none;
-        }
-
-        .theme-toggle-btn.manual .auto-dot {
-            display: block;
-        }
 
         /* Petit sol: anunci només de dia (7 h – 23 h) */
-        .voice-day-badge {
-            position: absolute;
-            right: -4px;
-            bottom: -4px;
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color-soft);
-            display: none;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .voice-toggle-btn.day .voice-day-badge {
-            display: flex;
-        }
-
-        .ctrl-btn .voice-day-badge svg {
-            display: block;
-            width: 11px;
-            height: 11px;
-            stroke-width: 2.4;
-        }
-
-
-
-
-
-
-
-
 
         /* Avís d'instal·lació de l'app */
         .install-banner {
@@ -2247,7 +2050,6 @@
                 row-gap: clamp(6px, 1.6vh, 14px);
             }
 
-
             /* El rellotge es dimensiona segons la seva pròpia columna (abans ho feia segons
                l'amplada de la pantalla i, en pantalles estretes, quedava sota el calendari) */
             .clock-section {
@@ -2265,11 +2067,6 @@
             .calendar-section {
                 justify-content: center;
                 width: 100%;
-            }
-
-            .widget-value,
-            .location-value {
-                font-size: clamp(0.8rem, 1.5vw, 0.95rem);
             }
 
             .calendar-header {
@@ -2294,9 +2091,6 @@
                 height: 1.7em;
             }
 
-            .info-section {
-                width: 100%;
-            }
         }
 
         /* Vertical: calendari més compacte (6 setmanes reservades) perquè l'esfera tingui més lloc */
@@ -3366,7 +3160,6 @@
         marksGroup.appendChild(mark);
     }
 
-    const secondHandEl = document.getElementById('secondHand');
     const minuteHandEl = document.getElementById('minuteHand');
     const hourHandEl = document.getElementById('hourHand');
 
@@ -3426,7 +3219,12 @@
         }
     }
 
-    setInterval(() => checkMinute(new Date()), 1000);
+    // Comprovació de seguretat cada 5 s (el salt de minut ja el fa scheduleNextMinute amb precisió):
+    // un sol temporitzador per al rellotge i les alarmes posposades, en lloc de diversos cada segon
+    setInterval(() => {
+        checkMinute(new Date());
+        if (bloc3Ready) checkAlarms();
+    }, 5000);
 
     function onMinuteChange(now) {
         updateHands(now);
@@ -3441,6 +3239,11 @@
             if (!firstRun) renderCalendar(0);
         }
         applyTheme();
+        if (bloc3Ready) {
+            checkAlarms();
+            renderNextAlarm();
+            if (fmtKey(now) !== todayRendered) renderTodayAll();
+        }
         maybeAnnounceHour(now);
     }
 
@@ -3649,17 +3452,6 @@
         const totalDays = new Date(year, month + 1, 0).getDate();
         const fragment = document.createDocumentFragment();
 
-        // Les caselles buides porten un número invisible: així una fila buida fa la mateixa alçada
-        // que una de plena i el calendari (i el rellotge) no salten en canviar de mes
-        const makeEmptyCell = () => {
-            const emptyCell = document.createElement('div');
-            emptyCell.className = 'day empty';
-            const filler = document.createElement('span');
-            filler.className = 'day-number';
-            filler.textContent = '0';
-            emptyCell.appendChild(filler);
-            return emptyCell;
-        };
 
         // Dies dels mesos veïns, en gris (com al model): omplen les 6 setmanes
         const makeOtherMonthCell = (n) => {
@@ -3768,10 +3560,14 @@
         return 2 * R * Math.asin(Math.sqrt(x));
     }
 
-    function fetchJson(url) {
-        return fetch(url)
+    // Amb temps límit: amb mala cobertura una petició penjada no ha de bloquejar les següents
+    function fetchJson(url, ms = 15000) {
+        const ctrl = 'AbortController' in window ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+        return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
             .then(r => (r.ok ? r.json() : null))
-            .catch(() => null);
+            .catch(() => null)
+            .finally(() => clearTimeout(timer));
     }
 
     function fetchLocationData() {
@@ -3785,6 +3581,7 @@
         fetchInProgress = true;
 
         navigator.geolocation.getCurrentPosition(async (position) => {
+          try {
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
 
@@ -3806,6 +3603,12 @@
             ]);
 
             const cur = weatherData && weatherData.current;
+            // Si ara no ha arribat el temps però ja en teníem, es conserven les dades d'abans
+            // (millor que deixar la pantalla amb guions); es tornarà a provar a la propera ronda
+            if (!cur && wx.temp != null) {
+                if (geoData) setWeather({ city: geoData.city || geoData.locality || wx.city, ...placeDetails(geoData) });
+                return;
+            }
             currentWeatherEmoji = cur ? weatherEmoji(cur.weather_code, cur.is_day) : '🌡️';
             const num = v => (v == null || Number.isNaN(Number(v)) ? null : Math.round(Number(v)));
             setWeather({
@@ -3829,7 +3632,9 @@
             }
 
             lastFetchTime = Date.now();
+          } finally {
             fetchInProgress = false;
+          }
         }, () => {
             setFallbackData();
             lastFetchTime = Date.now();
@@ -3953,22 +3758,14 @@
         fetchLocationData();
     }, REFRESH_INTERVAL_MS);
 
+    // (el rellotge ja es posa a l'hora en tornar amb el gestor de updateClock)
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
-        onMinuteChange(new Date());
         if (Date.now() - lastFetchTime > REFRESH_INTERVAL_MS) fetchLocationData();
     });
 
-    // ---------- Mida del rellotge en vertical ----------
+    // ---------- Mida del rellotge ----------
     // L'esfera es dimensiona només amb el CSS (container queries): sempre omple l'espai que hi ha.
-    // Abans es calculava amb JS en obrir l'app i, a l'iPhone, a vegades es mesurava abans que la
-    // pantalla s'hagués ajustat del tot: l'esfera sortia petita fins que giraves el mòbil.
-    function sizeClockForPortrait() {
-        const svg = document.querySelector('.clock-svg');
-        const clockSection = document.querySelector('.clock-section');
-        if (svg) { svg.style.width = ''; svg.style.height = ''; }
-        if (clockSection) clockSection.style.paddingTop = '';
-    }
 
     // Si el calendari no hi cap (p. ex. iPhone en horitzontal, on la pantalla visible és més baixa que
     // el que diuen les unitats vh), s'encongeix la lletra el just perquè no es talli el nom del mes.
@@ -3992,53 +3789,18 @@
         }
     }
 
-    window.addEventListener('resize', () => requestAnimationFrame(fitCalendar));
+    if (!('ResizeObserver' in window)) window.addEventListener('resize', () => requestAnimationFrame(fitCalendar));
     if ('ResizeObserver' in window) {
         new ResizeObserver(() => requestAnimationFrame(() => { fitCalendar(); fitAltViews(); }))
             .observe(document.querySelector('.app-card'));
     }
     window.addEventListener('orientationchange', () => setTimeout(fitCalendar, 300));
-    window.addEventListener('resize', sizeClockForPortrait);
-    window.addEventListener('orientationchange', () => setTimeout(sizeClockForPortrait, 250));
 
     // ---------- Navegació del calendari ----------
     // AVUI (i doble toc al títol): torna al calendari i al mes actual, des d'on sigui
     function goToCurrentMonth() {
         if (typeof goFull === 'function' && fullsReady && !isCalendarFull()) goFull(0);
         if (monthOffset !== 0) renderCalendar(0);
-    }
-
-    // Un sol gestor per fletxa: toc curt = canvia de mes; prémer llarg = torna al mes actual.
-    // (Abans, amb ratolí, el prémer llarg tornava al mes actual i després igualment avançava un mes.)
-    function setupNavButton(el, delta) {
-        let pressTimer = null;
-        let longPressed = false;
-
-        const start = () => {
-            longPressed = false;
-            clearTimeout(pressTimer);
-            pressTimer = setTimeout(() => {
-                longPressed = true;
-                goToCurrentMonth();
-            }, 550);
-        };
-        const stop = () => {
-            clearTimeout(pressTimer);
-            pressTimer = null;
-        };
-
-        el.addEventListener('pointerdown', start);
-        el.addEventListener('pointerup', stop);
-        el.addEventListener('pointerleave', stop);
-        el.addEventListener('pointercancel', stop);
-        el.addEventListener('contextmenu', (e) => e.preventDefault());
-        el.addEventListener('click', () => {
-            if (longPressed) {
-                longPressed = false;
-                return;
-            }
-            renderCalendar(monthOffset + delta);
-        });
     }
 
     // Botó AVUI: torna al mes actual (lliscar a dreta/esquerra continua canviant de mes)
@@ -4275,12 +4037,6 @@
             else shiftFull(amount > 0 ? 1 : -1);
         }, { passive: false });
     })();
-
-    // Per compatibilitat amb proves i dreceres antigues
-    function handleCalendarSwipe(dx, dy) {
-        if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) * 1.2) shiftFull(dy > 0 ? 1 : -1);
-        else if (Math.abs(dx) > 40) sideStep(dx < 0 ? 1 : -1);
-    }
 
     // Teclat: ↓ ↑ finestres, ← → mesos o subpanells, Esc torna al calendari
     document.addEventListener('keydown', (e) => {
@@ -5351,6 +5107,9 @@
     const offlineText = () => OFFLINE_TX[currentLang] || OFFLINE_TX.ca;
     const isOffline = () => navigator.onLine === false;
 
+    // Els enllaços que arriben de fonts externes (notícies, podcasts) només poden ser http(s)
+    const safeUrl = u => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '#');
+
     function withTimeout(promise, ms) {
         return new Promise((resolve, reject) => {
             const tm = setTimeout(() => reject(new Error('temps')), ms);
@@ -5837,7 +5596,7 @@
         if (withTitle && cl.web) {
             const a = document.createElement('a');
             a.className = 'prog-ext';
-            a.href = cl.web;
+            a.href = safeUrl(cl.web);
             a.target = '_blank';
             a.rel = 'noopener';
             a.setAttribute('aria-label', tx('openWeb'));
@@ -5855,7 +5614,7 @@
             a.target = '_blank';
             a.rel = 'noopener';
             a.textContent = tx('openSite');
-            a.href = link;
+            a.href = safeUrl(link);
             box.firstChild.append(' ', a);
         }
     }
@@ -6057,7 +5816,7 @@
                 const a = document.createElement('a');
                 a.className = 'noticia';
                 a.draggable = false;
-                a.href = n.url;
+                a.href = safeUrl(n.url);
                 a.target = '_blank';
                 a.rel = 'noopener';
                 a.innerHTML = `<span class="num"></span><span class="txt"></span><span class="ext">${ICON_EXT}</span>`;
@@ -6108,7 +5867,7 @@
     const mediaBackgroundOk = key => document.documentElement.getAttribute('data-theme') !== 'zz' || (fullsReady && currentFull() && currentFull().dataset.key === key);
     setInterval(() => { if (document.visibilityState === 'visible' && mediaBackgroundOk('podcasts')) loadPrograms(true); }, 20 * 60 * 1000);
     setInterval(() => { if (document.visibilityState === 'visible' && mediaBackgroundOk('noticies')) loadNews(true); }, 10 * 60 * 1000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadNews(false); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mediaBackgroundOk('noticies')) loadNews(false); });
     // Sense connexió / connexió recuperada
     window.addEventListener('offline', () => {
         if (newsLang !== currentLang) stateBox(document.getElementById('llistaNoticies'), offlineText());
@@ -6303,7 +6062,6 @@
     const FALLBACK_COORDS = { lat: 41.3874, lon: 2.1686 };
     const coordsNow = () => (wx.lat != null && wx.lon != null ? { lat: wx.lat, lon: wx.lon } : FALLBACK_COORDS);
     const hhmm = dt => (dt && !isNaN(dt) ? `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}` : '--:--');
-    const isZz = () => document.documentElement.getAttribute('data-theme') === 'zz';
 
     // ---- El temps: màxima i mínima d'avui, properes 12 hores i propers 5 dies ----
     function renderForecast(weather) {
@@ -6728,7 +6486,7 @@
         renderBirthdayPlaque();
     }
     // En passar la mitjanit es refresca tot el que depèn del dia
-    setInterval(() => { if (fmtKey(new Date()) !== todayRendered) renderTodayAll(); }, 60 * 1000);
+    // (el canvi de dia es comprova a cada canvi de minut, a onMinuteChange)
 
     // ---- Placa de la fila de baix: població, «Ara sona» o aniversari ----
     function updatePlaqueSlot() {
@@ -7077,8 +6835,7 @@
             if (!ringing) startAlarm(i);
         });
     }
-    setInterval(checkAlarms, 1000);
-    setInterval(renderNextAlarm, 60 * 1000);
+    // (les alarmes es comproven a cada canvi de minut i, per a les posposades, cada 5 s)
 
     // Si sona (o ha de sonar) una alarma, l'anunci horari calla: ja diu l'hora ella
     function alarmDueNow(date) {
@@ -7423,8 +7180,6 @@
     refreshOfficialHolidays(false);
     fetchLocationData();
     requestAnimationFrame(updateClock);
-    sizeClockForPortrait();
-    setTimeout(sizeClockForPortrait, 300);
     requestAnimationFrame(fitCalendar);
     setTimeout(fitCalendar, 350);
 
