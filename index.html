@@ -3560,6 +3560,32 @@
         return 2 * R * Math.asin(Math.sqrt(x));
     }
 
+    // Sensació tèrmica com la calcula l'AEMET (i el Meteocat i la majoria de canals):
+    //  · per fred (temperatura ≤ 10 °C i vent > 4,8 km/h): índice de sensación térmica por frío
+    //    (wind chill) STF = 13,12 + 0,6215·T − 11,37·V^0,16 + 0,3965·T·V^0,16, amb V en km/h a 10 m
+    //  · per calor (temperatura ≥ 27 °C i humitat ≥ 40 %): heat index (fórmula de Rothfusz, NWS)
+    //  · la resta del temps, la sensació és la mateixa temperatura de l'aire
+    // (Abans es feia servir la «temperatura aparent» d'Open-Meteo, que en temps fred i humit dona
+    // valors 2-4 °C més baixos que els dels canals meteorològics.)
+    function feelsLikeAemet(t, rh, v) {
+        if (t == null || Number.isNaN(Number(t))) return null;
+        t = Number(t);
+        v = Number(v) || 0;
+        rh = Number(rh);
+        if (t <= 10 && v > 4.8) {
+            const p = Math.pow(v, 0.16);
+            return Math.min(t, 13.12 + 0.6215 * t - 11.37 * p + 0.3965 * t * p);
+        }
+        if (t >= 27 && rh >= 40) {
+            const f = t * 9 / 5 + 32;
+            let hi = -42.379 + 2.04901523 * f + 10.14333127 * rh - 0.22475541 * f * rh - 0.00683783 * f * f
+                - 0.05481717 * rh * rh + 0.00122874 * f * f * rh + 0.00085282 * f * rh * rh - 0.00000199 * f * f * rh * rh;
+            if (rh > 85 && f >= 80 && f <= 87) hi += ((rh - 85) / 10) * ((87 - f) / 5);
+            return Math.max(t, (hi - 32) * 5 / 9);
+        }
+        return t;
+    }
+
     // Amb temps límit: amb mala cobertura una petició penjada no ha de bloquejar les següents
     function fetchJson(url, ms = 15000) {
         const ctrl = 'AbortController' in window ? new AbortController() : null;
@@ -3588,7 +3614,7 @@
             // Sense "elevation=nan": així l'API usa un model d'elevació de 90 m al punt exacte
             // (amb "nan" retornava l'alçada mitjana de tota la cel·la del model, p. ex. 0 m a Barcelona)
             const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-                `&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
+                `&current=temperature_2m,relative_humidity_2m,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
                 `&hourly=weather_code,precipitation_probability,precipitation,snowfall,wind_gusts_10m,visibility,temperature_2m,is_day` +
                 `&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=6&timezone=auto`;
 
@@ -3615,7 +3641,7 @@
                 lat, lon,
                 temp: num(cur && cur.temperature_2m),
                 tempExact: cur && cur.temperature_2m != null && !Number.isNaN(Number(cur.temperature_2m)) ? Number(cur.temperature_2m) : null,
-                feels: num(cur && cur.apparent_temperature),
+                feels: num(cur ? feelsLikeAemet(cur.temperature_2m, cur.relative_humidity_2m, cur.wind_speed_10m) : null),
                 hum: num(cur && cur.relative_humidity_2m),
                 alt: num(weatherData && weatherData.elevation),
                 windSpeed: num(cur && cur.wind_speed_10m),
