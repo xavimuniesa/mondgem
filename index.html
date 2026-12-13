@@ -3645,7 +3645,9 @@
                 hum: num(cur && cur.relative_humidity_2m),
                 alt: num(weatherData && weatherData.elevation),
                 windSpeed: num(cur && cur.wind_speed_10m),
-                windDir: cur && cur.wind_direction_10m != null ? Number(cur.wind_direction_10m) : null
+                windDir: cur && cur.wind_direction_10m != null ? Number(cur.wind_direction_10m) : null,
+                code: cur && cur.weather_code != null ? Number(cur.weather_code) : null,
+                isDay: cur && cur.is_day != null ? Number(cur.is_day) : 1
             });
 
             applyWeatherCondition(weatherData);
@@ -4582,8 +4584,73 @@
         return SPEECH[currentLang].hour(h);
     }
 
-    function activationGreeting(h) {
-        return SPEECH[currentLang].greeting(h);
+    // Salutació en activar la veu (i en canviar d'idioma):
+    // «Hola. Som a Ripollet. Són les cinc i tres minuts de la tarda i fora fa 9 graus i està núvol.»
+    // Si encara no se sap on som o quin temps fa, aquella part s'omet.
+    const SKY_TEXT = {
+        // [sol (de dia), serè (de nit), gairebé serè, parcialment ennuvolat, núvol, boira, plugim, pluja, neu, tempesta]
+        ca: ['fa sol', 'el cel és serè', 'el cel és gairebé serè', 'està parcialment ennuvolat', 'està núvol', 'fa boira', 'plovisqueja', 'plou', 'neva', 'hi ha tempesta'],
+        fr: ['il fait soleil', 'le ciel est dégagé', 'le ciel est presque dégagé', 'le ciel est partiellement nuageux', 'le ciel est couvert', 'il y a du brouillard', 'il bruine', 'il pleut', 'il neige', 'il y a de l’orage'],
+        de: ['die Sonne scheint', 'der Himmel ist klar', 'es ist fast wolkenlos', 'es ist teilweise bewölkt', 'es ist bewölkt', 'es ist neblig', 'es nieselt', 'es regnet', 'es schneit', 'es gewittert'],
+        it: ['c’è il sole', 'il cielo è sereno', 'il cielo è quasi sereno', 'è parzialmente nuvoloso', 'è nuvoloso', 'c’è nebbia', 'pioviggina', 'piove', 'nevica', 'c’è un temporale'],
+        en: ['it’s sunny', 'the sky is clear', 'the sky is mostly clear', 'it’s partly cloudy', 'it’s cloudy', 'it’s foggy', 'it’s drizzling', 'it’s raining', 'it’s snowing', 'there’s a thunderstorm']
+    };
+
+    function skyIndex(code, isDay) {
+        if (code == null) return -1;
+        if (code === 0) return isDay === 0 ? 1 : 0;
+        if (code === 1) return 2;
+        if (code === 2) return 3;
+        if (code === 3) return 4;
+        if (code === 45 || code === 48) return 5;
+        if (code >= 51 && code <= 57) return 6;
+        if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 7;
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 8;
+        if (code >= 95) return 9;
+        return -1;
+    }
+
+    function activationGreeting() {
+        const lang = currentLang;
+        const time = tellTime(new Date()).replace(/[.!]\s*$/, '');
+        const t = wx.temp;
+        const sky = skyIndex(wx.code, wx.isDay);
+        const cond = sky >= 0 ? SKY_TEXT[lang][sky] : null;
+        const deg = t == null ? null : (() => {
+            const minus = { ca: 'menys', fr: 'moins', de: 'minus', it: 'meno', en: 'minus' }[lang];
+            const n = Math.abs(t);
+            const unit = {
+                ca: n === 1 ? 'grau' : 'graus', fr: n <= 1 ? 'degré' : 'degrés', de: 'Grad',
+                it: n === 1 ? 'grado' : 'gradi', en: n === 1 ? 'degree' : 'degrees'
+            }[lang];
+            return `${t < 0 ? minus + ' ' : ''}${n} ${unit}`;
+        })();
+        const place = wx.city;
+        const parts = [];
+        if (lang === 'ca') {
+            parts.push('Hola.');
+            if (place) parts.push(`Som a ${place}.`);
+            parts.push(deg ? `${time} i fora fa ${deg}${cond ? ' i ' + cond : ''}.` : `${time}.`);
+        } else if (lang === 'fr') {
+            parts.push('Bonjour.');
+            if (place) parts.push(`Nous sommes à ${place}.`);
+            parts.push(deg ? `${time} et dehors il fait ${deg}${cond ? ' et ' + cond : ''}.` : `${time}.`);
+        } else if (lang === 'de') {
+            parts.push('Hallo.');
+            if (place) parts.push(`Wir sind in ${place}.`);
+            parts.push(deg ? `${time}, draußen sind es ${deg}${cond ? ' und ' + cond : ''}.` : `${time}.`);
+        } else if (lang === 'it') {
+            parts.push('Ciao.');
+            if (place) parts.push(`Siamo a ${place}.`);
+            const and = cond && /^[eè]/i.test(cond) ? ' ed ' : ' e ';
+            const verb = Math.abs(t) === 1 ? 'c’è' : 'ci sono';
+            parts.push(deg ? `${time} e fuori ${verb} ${deg}${cond ? and + cond : ''}.` : `${time}.`);
+        } else {
+            parts.push('Hello.');
+            if (place) parts.push(`We’re in ${place}.`);
+            parts.push(deg ? `${time} and outside it’s ${deg}${cond ? ' and ' + cond : ''}.` : `${time}.`);
+        }
+        return parts;
     }
 
     function friendlyAnnouncement(h) {
